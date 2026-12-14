@@ -1,8 +1,9 @@
-local function initialize(Config, Debug)
+
+local function initialize(Config, Debug, Recorder)
     Debug.log("loading_started", "Initializing SuperTASK...")
 
-    -- TAS engine initialization will go here
-    -- GUI initialization will go here
+    -- Initialize TAS systems
+    Recorder.Clear()
 
     Debug.log("loading_finished", "SuperTASK initialized successfully!")
 end
