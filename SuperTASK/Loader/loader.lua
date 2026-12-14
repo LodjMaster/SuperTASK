@@ -1,6 +1,6 @@
 local Loader = {}
 
-local BaseURL = "https://githubusercontent.com"
+local BaseURL = "https://raw.githubusercontent.com"
 
 local function LoadRemote(RelativePath)
     local Source = game:HttpGet(BaseURL .. RelativePath, true)
