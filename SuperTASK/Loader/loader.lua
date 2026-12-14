@@ -1,24 +1,29 @@
 
-local Config = require(script.Parent.Parent.functions.config)
-local Debug = require(script.Parent.Parent.functions.debug)
-local Initialize = require(script.Parent.Parent.functions.init)
+local Loader = {}
 
-local startTime = os.clock()
+function Loader.Start(Config, Debug, Initialize)
+    local StartTime = os.clock()
 
-print("[SuperTASK] Starting...")
+    print("[SuperTASK] Starting...")
 
-Debug.log("loading_started", "Loading SuperTASK modules...")
+    local Success, ErrorMessage = pcall(function()
+        Initialize(Config, Debug)
+    end)
 
-local success, err = pcall(function()
-    Initialize(Config, Debug)
-end)
+    local LoadTime = os.clock() - StartTime
 
-local loadTime = os.clock() - startTime
+    if not Success then
+        warn("[SuperTASK] Failed to initialize: " .. tostring(ErrorMessage))
+        return false
+    end
 
-if not success then
-    warn("[SuperTASK] Failed to initialize: " .. tostring(err))
-    return
+    print("[SuperTASK] Successfully loaded!")
+    print(string.format(
+        "[SuperTASK] Actual load time: %.2fs",
+        LoadTime
+    ))
+
+    return true
 end
 
-print("[SuperTASK] Successfully loaded!")
-print(string.format("[SuperTASK] Actual load time: %.2fs", loadTime))
+return Loader
