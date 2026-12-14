@@ -1,13 +1,27 @@
-
 local Loader = {}
 
-function Loader.Start(Config, Debug, Initialize)
+local Config = {
+    -- Your default configuration settings here
+    Enabled = true,
+    Version = "1.0.0"
+}
+
+local Debug = false
+
+local function Initialize(cfg, isDebug)
+    if isDebug then
+        print("[SuperTASK Debug] Config loaded:", cfg.Version)
+    end
+    -- Your main initialization logic goes here
+end
+
+function Loader.Start(Cfg, IsDebug, InitFn)
     local StartTime = os.clock()
 
     print("[SuperTASK] Starting...")
 
     local Success, ErrorMessage = pcall(function()
-        Initialize(Config, Debug)
+        InitFn(Cfg, IsDebug)
     end)
 
     local LoadTime = os.clock() - StartTime
@@ -25,5 +39,8 @@ function Loader.Start(Config, Debug, Initialize)
 
     return true
 end
+
+-- Automatically execute when loaded via loadstring
+Loader.Start(Config, Debug, Initialize)
 
 return Loader
