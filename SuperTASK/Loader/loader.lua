@@ -1,6 +1,6 @@
 local Loader = {}
 
--- Include the full path to your SuperTASK folder (with a trailing slash)
+-- Must use githubusercontent.com with the full path to your SuperTASK folder
 local BaseURL = "https://githubusercontent.com"
 
 local function LoadRemote(RelativePath)
