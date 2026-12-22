@@ -1,13 +1,23 @@
 local Loader = {}
 
-local BaseURL = "https://raw.githubusercontent.com"
+-- Include the full path to your SuperTASK folder (with a trailing slash)
+local BaseURL = "https://githubusercontent.com"
 
 local function LoadRemote(RelativePath)
-    local Source = game:HttpGet(BaseURL .. RelativePath, true)
+    local FullURL = BaseURL .. RelativePath
+    local Success, Source = pcall(function()
+        return game:HttpGet(FullURL, true)
+    end)
+
+    if not Success or not Source or Source == "" then
+        error("Failed to fetch " .. FullURL .. ": " .. tostring(Source))
+    end
+
     local Chunk, CompileErr = loadstring(Source, "@" .. RelativePath)
     if not Chunk then
         error("Failed to compile " .. RelativePath .. ": " .. tostring(CompileErr))
     end
+
     return Chunk()
 end
 
@@ -32,11 +42,12 @@ function Loader.Start(Config, Debug, Initialize, Recorder)
         "[SuperTASK] Actual load time: %.2fs",
         LoadTime
     ))
+    print("hi")
 
     return true
 end
 
--- Fetch dependencies from your repository (update paths if your folder names differ)
+-- Fetch dependencies from your repository
 local Config = LoadRemote("Config/config.lua")
 local Debug = false
 local Initialize = LoadRemote("Core/initialize.lua")
