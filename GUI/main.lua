@@ -1,80 +1,51 @@
+-- SuperTASK Loader
+print("[SuperTASK] Initializing loader...")
 
-local Main = {}
+local BaseURL = "https://githubusercontent.com"
 
-local function onButtonPressed(ButtonName)
-    print(ButtonName)
-end
+local function loadScript(relativePath)
+    local url = BaseURL .. relativePath
+    local fetchSuccess, sourceCode = pcall(function()
+        return game:HttpGet(url, true)
+    end)
 
-function Main.Create(PlayerGui)
-    local ScreenGui = Instance.new("ScreenGui")
-    ScreenGui.Name = "SuperTASK"
-    ScreenGui.ResetOnSpawn = false
-    ScreenGui.Parent = PlayerGui
-
-    local Container = Instance.new("Frame")
-    Container.Name = "Controls"
-    Container.Size = UDim2.new(0, 150, 0, 76)
-    Container.Position = UDim2.new(0, 12, 0.5, -38)
-    Container.BackgroundTransparency = 1
-    Container.Parent = ScreenGui
-
-    local function CreateButton(Name, Text, Size, Position)
-        local Button = Instance.new("TextButton")
-
-        Button.Name = Name
-        Button.Text = Text
-        Button.Size = Size
-        Button.Position = Position
-
-        Button.BackgroundColor3 = Color3.fromRGB(125, 100, 25)
-        Button.BackgroundTransparency = 0.2
-
-        Button.TextColor3 = Color3.fromRGB(255, 255, 255)
-        Button.TextSize = 14
-        Button.Font = Enum.Font.GothamMedium
-
-        Button.BorderSizePixel = 0
-        Button.AutoButtonColor = true
-
-        local Corner = Instance.new("UICorner")
-        Corner.CornerRadius = UDim.new(0, 5)
-        Corner.Parent = Button
-
-        Button.MouseButton1Click:Connect(function()
-            onButtonPressed(Name)
-        end)
-
-        Button.Parent = Container
-
-        return Button
+    if not fetchSuccess or not sourceCode or sourceCode == "" then
+        warn("[SuperTASK] Failed to fetch or file is empty: " .. relativePath)
+        return nil
     end
 
-    -- Top row
-    CreateButton(
-        "Menu",
-        "Menu",
-        UDim2.new(0, 68, 0, 32),
-        UDim2.new(0, 0, 0, 0)
-    )
-
-    CreateButton(
-        "More",
-        "More",
-        UDim2.new(0, 68, 0, 32),
-        UDim2.new(0, 74, 0, 0)
-    )
-
-    -- Bottom row
-    for i = 1, 3 do
-        CreateButton(
-            tostring(i),
-            tostring(i),
-            UDim2.new(0, 42, 0, 32),
-            UDim2.new(0, (i - 1) * 47, 0, 40)
-        )
+    local compileFunc, compileErr = loadstring(sourceCode)
+    if not compileFunc then
+        warn("[SuperTASK] Syntax error in " .. relativePath .. ": " .. tostring(compileErr))
+        return nil
     end
 
-    return ScreenGui
+    local runSuccess, result = pcall(compileFunc)
+    if not runSuccess then
+        warn("[SuperTASK] Runtime error in " .. relativePath .. ": " .. tostring(result))
+        return nil
+    end
+
+    print("[SuperTASK] Loaded: " .. relativePath)
+    return result
 end
 
-return Main
+getgenv().SuperTASK = getgenv().SuperTASK or {}
+
+getgenv().SuperTASK.Debug = loadScript("functions/debug.lua")
+getgenv().SuperTASK.Recorder = loadScript("functions/recorder.lua")
+
+-- Load and initialize the GUI
+local MainGUI = loadScript("GUI/main.lua")
+getgenv().SuperTASK.GUI = MainGUI
+
+if MainGUI and type(MainGUI.Create) == "function" then
+    local targetParent = (gethui and gethui()) 
+        or game:GetService("CoreGui") 
+        or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+        
+    getgenv().SuperTASK.ScreenGui = MainGUI.Create(targetParent)
+    print("[SuperTASK] GUI created successfully!")
+end
+
+print("[SuperTASK] All active scripts loaded!")
