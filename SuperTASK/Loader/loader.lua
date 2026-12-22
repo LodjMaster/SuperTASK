@@ -1,7 +1,7 @@
 local Loader = {}
 
 -- Must use githubusercontent.com with the full path to your SuperTASK folder
-local BaseURL = "https://raw.githubusercontent.com/LodjMaster/SuperTASK/refs/heads/main/SuperTASK/"
+local BaseURL = "https://githubusercontent.com/LodjMaster/SuperTASK/refs/heads/main/SuperTASK/"
 
 local function LoadRemote(RelativePath)
     local FullURL = BaseURL .. RelativePath
@@ -48,10 +48,10 @@ function Loader.Start(Config, Debug, Initialize, Recorder)
 end
 
 -- Fetch dependencies from your repository
-local Config = LoadRemote("Config/config.lua")
-local Debug = false
-local Initialize = LoadRemote("Core/initialize.lua")
-local Recorder = LoadRemote("Core/recorder.lua")
+local Config = LoadRemote("functions/config.lua")
+local Debug = true
+local Initialize = LoadRemote("functions/init.lua")
+local Recorder = LoadRemote("functions/recorder.lua")
 
 -- Execute immediately on loadstring
 Loader.Start(Config, Debug, Initialize, Recorder)
